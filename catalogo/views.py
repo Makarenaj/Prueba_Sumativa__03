@@ -3,6 +3,8 @@ from .forms import ReservaForm
 from .models import Comic, Editorial, Reserva
 from django.contrib import messages
 from .forms import ReservaForm, RegistroForm 
+from django.contrib.auth.views import redirect_to_login
+
 
 def catalogo(request):
     comics = Comic.objects.filter(disponible=True).select_related('editorial')
@@ -23,15 +25,16 @@ def catalogo(request):
     
 def detalle(request, pk):
     comic = get_object_or_404(Comic, pk=pk, disponible=True)
-
+    if request.method == 'POST' and not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
+    usuario = request.user if request.user.is_authenticated else None
     if request.method == 'POST' and comic.stock > 0:
-        form = ReservaForm(request.POST, comic=comic)
+        form = ReservaForm(request.POST, comic=comic, usuario=usuario)
         if form.is_valid():
             reserva = form.save()
             return redirect('comprobante', codigo=reserva.codigo)
     else:
-        form = ReservaForm(comic=comic)
-
+        form = ReservaForm(comic=comic, usuario=usuario)
     return render(request, 'catalogo/detalle.html', {'comic': comic, 'form': form})
 
 def comprobante(request, codigo):

@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, transaction
 from django.db.models import F
-
+from django.conf import settings
 
 class Editorial(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
@@ -35,8 +35,9 @@ class Comic(models.Model):
 
 class Reserva(models.Model):
     comic = models.ForeignKey(Comic, on_delete=models.CASCADE, related_name='reservas')
-    nombre = models.CharField(max_length=100)
-    correo = models.EmailField()
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reservas')
+    nombre = models.CharField(max_length=100, blank=True)
+    correo = models.EmailField(blank=True)
     rut = models.CharField(max_length=12)
     cantidad = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(3)]
@@ -61,6 +62,10 @@ class Reserva(models.Model):
 
     def save(self, *args, **kwargs):
         if self._state.adding:
+            if not self.nombre:
+                self.nombre = self.usuario.get_full_name() or self.usuario.username
+            if not self.correo:
+                self.correo = self.usuario.email
             if not self.codigo:
                 self.codigo = uuid.uuid4().hex[:8].upper()
             with transaction.atomic():

@@ -21,10 +21,12 @@ def validar_rut(valor):
     return f"{int(cuerpo):,}".replace(",", ".") + "-" + dv
 
 
-class ReservaForm(forms.ModelForm):
-    class Meta:
-        model = Reserva
-        fields = ['nombre', 'correo', 'rut', 'cantidad']
+fields = ['rut', 'cantidad']
+
+def __init__(self, *args, comic=None, usuario=None, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.instance.comic = comic
+    self.instance.usuario = usuario
 
     def __init__(self, *args, comic=None, **kwargs):
         super().__init__(*args, **kwargs)
