@@ -24,6 +24,7 @@ from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/', include('catalogo.api_urls')),
     path('', include('catalogo.urls')),
 ]
 
