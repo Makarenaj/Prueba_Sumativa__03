@@ -1,6 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .forms import ReservaForm
 from .models import Comic, Editorial, Reserva
+from django.contrib import messages
+from .forms import ReservaForm, RegistroForm 
 
 def catalogo(request):
     comics = Comic.objects.filter(disponible=True).select_related('editorial')
@@ -35,3 +37,15 @@ def detalle(request, pk):
 def comprobante(request, codigo):
     reserva = get_object_or_404(Reserva, codigo=codigo)
     return render(request, 'catalogo/comprobante.html', {'reserva': reserva})
+
+
+def registro(request):
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Cuenta creada. Ya puedes iniciar sesión.')
+            return redirect('login')
+    else:
+        form = RegistroForm()
+    return render(request, 'catalogo/registro.html', {'form': form})

@@ -1,0 +1,12 @@
+{% extends 'catalogo/base.html' %}
+{% block contenido %}
+<h1>Crear cuenta</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form %}
+    <p>{{ campo.label_tag }} {{ campo }} {{ campo.errors }}</p>
+  {% endfor %}
+  <button type="submit">Registrarme</button>
+</form>
+{% endblock %}
