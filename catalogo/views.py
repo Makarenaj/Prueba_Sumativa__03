@@ -4,6 +4,8 @@ from .models import Comic, Editorial, Reserva
 from django.contrib import messages
 from .forms import ReservaForm, RegistroForm 
 from django.contrib.auth.views import redirect_to_login
+from django.contrib.auth.decorators import login_required
+
 
 
 def catalogo(request):
@@ -52,3 +54,13 @@ def registro(request):
     else:
         form = RegistroForm()
     return render(request, 'catalogo/registro.html', {'form': form})
+
+@login_required
+def comprobante(request, codigo):
+    reserva = get_object_or_404(Reserva, codigo=codigo, usuario=request.user)
+    return render(request, 'catalogo/comprobante.html', {'reserva': reserva})
+
+@login_required
+def mis_reservas(request):
+    reservas = Reserva.objects.filter(usuario=request.user).select_related('comic').order_by('-fecha')
+    return render(request, 'catalogo/mis_reservas.html', {'reservas': reservas})

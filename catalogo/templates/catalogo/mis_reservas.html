@@ -1,0 +1,17 @@
+{% extends 'catalogo/base.html' %}
+{% load formatos %}
+{% block contenido %}
+<h1>Mis reservas</h1>
+{% if reservas %}
+<table border="1" cellpadding="6">
+  <tr><th>Código</th><th>Cómic</th><th>Cantidad</th><th>Total</th><th>Fecha</th></tr>
+  {% for r in reservas %}
+  <tr>
+    <td><a href="{% url 'comprobante' r.codigo %}">{{ r.codigo }}</a></td>
+    <td>{{ r.comic }}</td><td>{{ r.cantidad }}</td>
+    <td>{{ r.total|pesos }}</td><td>{{ r.fecha|date:"d/m/Y H:i" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p>Aún no tienes reservas.</p>{% endif %}
+{% endblock %}
