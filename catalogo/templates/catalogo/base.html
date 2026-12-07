@@ -20,8 +20,21 @@
   <nav>
     <a href="{% url 'catalogo' %}">Catálogo</a>
     <a href="/admin/">Administración</a>
+    <span style="float:right">
+    {% if user.is_authenticated %}
+      <a href="{% url 'mis_reservas' %}">Mis reservas</a>
+      <span style="color:#fff">Hola, {{ user.first_name|default:user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+      {% csrf_token %}<button type="submit">Salir</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Entrar</a>
+      <a href="{% url 'registro' %}">Registrarse</a>
+    {% endif %}
+    </span>
   </nav>
   <main>
+    {% if messages %}<ul>{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
     {% block contenido %}{% endblock %}
   </main>
 </body>
