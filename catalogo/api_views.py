@@ -1,6 +1,7 @@
 from rest_framework import generics
 from .models import Comic, Editorial
 from .serializers import ComicSerializer, EditorialSerializer
+from rest_framework.exceptions import ValidationError
 
 class EditorialList(generics.ListAPIView):
     queryset = Editorial.objects.all()
@@ -13,6 +14,18 @@ class ComicQuerysetMixin:
 
 class ComicList(ComicQuerysetMixin, generics.ListAPIView):
     serializer_class = ComicSerializer
+
+    def get_queryset(self):
+        comics = super().get_queryset()
+        editorial = self.request.query_params.get('editorial', '').strip()
+        buscar = self.request.query_params.get('buscar', '').strip()
+        if editorial:
+            if not editorial.isdigit():
+                raise ValidationError({'editorial': 'Debe ser un id numérico.'})
+            comics = comics.filter(editorial_id=editorial)
+        if buscar:
+            comics = comics.filter(titulo__icontains=buscar)
+        return comics
 
 class ComicDetail(ComicQuerysetMixin, generics.RetrieveAPIView):
     serializer_class = ComicSerializer
