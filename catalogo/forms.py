@@ -1,9 +1,10 @@
 import re
 from django import forms
-from django.core.exceptions import ValidationError
-from .models import Reserva
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from .models import Reserva
+
 
 def validar_rut(valor):
     rut = valor.replace('.', '').replace('-', '').upper().strip()
@@ -21,16 +22,15 @@ def validar_rut(valor):
     return f"{int(cuerpo):,}".replace(",", ".") + "-" + dv
 
 
-fields = ['rut', 'cantidad']
+class ReservaForm(forms.ModelForm):
+    class Meta:
+        model = Reserva
+        fields = ['rut', 'cantidad']
 
-def __init__(self, *args, comic=None, usuario=None, **kwargs):
-    super().__init__(*args, **kwargs)
-    self.instance.comic = comic
-    self.instance.usuario = usuario
-
-    def __init__(self, *args, comic=None, **kwargs):
+    def __init__(self, *args, comic=None, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.instance.comic = comic  # el modelo usa el cómic para validar stock
+        self.instance.comic = comic
+        self.instance.usuario = usuario
 
     def clean_rut(self):
         return validar_rut(self.cleaned_data['rut'])
