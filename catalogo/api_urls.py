@@ -8,4 +8,6 @@ urlpatterns = [
     path('comics/<int:pk>/', api_views.ComicDetail.as_view()),
     path('token/', TokenObtainPairView.as_view()),
     path('token/refresh/', TokenRefreshView.as_view()),
+    path('reservas/', api_views.ReservaList.as_view()),
+    path('reservas/<int:pk>/', api_views.ReservaDetail.as_view()),
 ]

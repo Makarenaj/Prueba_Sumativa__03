@@ -1,7 +1,24 @@
 from rest_framework import generics
-from .models import Comic, Editorial
-from .serializers import ComicSerializer, EditorialSerializer
+from .models import Comic, Editorial, Reserva
+from .serializers import ComicSerializer, EditorialSerializer, ReservaSerializer
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
+
+
+class ReservaQuerysetMixin:
+    permission_classes = [IsAuthenticated]
+    serializer_class = ReservaSerializer
+
+    def get_queryset(self):
+        return (Reserva.objects.filter(usuario=self.request.user)
+                .select_related('comic').order_by('-fecha'))
+
+class ReservaList(ReservaQuerysetMixin, generics.ListCreateAPIView):
+    def perform_create(self, serializer):
+        serializer.save(usuario=self.request.user)
+
+class ReservaDetail(ReservaQuerysetMixin, generics.RetrieveAPIView):
+    pass
 
 class EditorialList(generics.ListAPIView):
     queryset = Editorial.objects.all()
