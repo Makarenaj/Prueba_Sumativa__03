@@ -1,9 +1,8 @@
 from rest_framework import generics
 from .models import Comic, Editorial, Reserva
-from .serializers import ComicSerializer, EditorialSerializer, ReservaSerializer
+from .serializers import ComicSerializer, EditorialSerializer, ReservaSerializer, ComicStaffSerializer
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
-
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 
 class ReservaQuerysetMixin:
     permission_classes = [IsAuthenticated]
@@ -27,6 +26,8 @@ class EditorialList(generics.ListAPIView):
 class ComicQuerysetMixin:
     def get_queryset(self):
         comics = Comic.objects.select_related('editorial')
+        if self.request.user.is_authenticated and self.request.user.is_staff:
+            return comics
         return comics.filter(disponible=True)
 
 class ComicList(ComicQuerysetMixin, generics.ListAPIView):
@@ -44,5 +45,15 @@ class ComicList(ComicQuerysetMixin, generics.ListAPIView):
             comics = comics.filter(titulo__icontains=buscar)
         return comics
 
-class ComicDetail(ComicQuerysetMixin, generics.RetrieveAPIView):
-    serializer_class = ComicSerializer
+class ComicDetail(ComicQuerysetMixin, generics.RetrieveUpdateAPIView):
+    http_method_names = ['get', 'patch', 'head', 'options']
+
+    def get_permissions(self):
+        if self.request.method == 'PATCH':
+            return [IsAdminUser()]
+        return super().get_permissions()
+
+    def get_serializer_class(self):
+        if self.request.method == 'PATCH':
+            return ComicStaffSerializer
+        return ComicSerializer

@@ -50,3 +50,7 @@ class ComicSerializer(serializers.ModelSerializer):
 
     def get_agotado(self, obj):
         return obj.stock == 0
+    
+class ComicStaffSerializer(ComicSerializer):
+    class Meta(ComicSerializer.Meta):
+        read_only_fields = ['titulo', 'autor', 'tomo', 'tapa_dura']
