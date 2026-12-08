@@ -39,10 +39,6 @@ def detalle(request, pk):
         form = ReservaForm(comic=comic, usuario=usuario)
     return render(request, 'catalogo/detalle.html', {'comic': comic, 'form': form})
 
-def comprobante(request, codigo):
-    reserva = get_object_or_404(Reserva, codigo=codigo)
-    return render(request, 'catalogo/comprobante.html', {'reserva': reserva})
-
 
 def registro(request):
     if request.method == 'POST':
